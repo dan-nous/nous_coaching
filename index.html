@@ -1,0 +1,2316 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Coach</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-color: #264C4D;
+            --secondary-color: #E9B640;
+            --dark-color: #132029;
+            --primary-hover: #1e3d3e;
+            --secondary-hover: #d4a436;
+            --primary-light: rgba(38, 76, 77, 0.1);
+            --secondary-light: rgba(233, 182, 64, 0.1);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: var(--dark-color);
+        }
+        .btn-secondary:hover {
+            background-color: var(--secondary-hover);
+        }
+        
+        .text-primary {
+            color: var(--primary-color);
+        }
+        
+        .text-secondary {
+            color: var(--secondary-color);
+        }
+        
+        .text-dark {
+            color: var(--dark-color);
+        }
+        
+        .bg-primary {
+            background-color: var(--primary-color);
+        }
+        
+        .bg-secondary {
+            background-color: var(--secondary-color);
+        }
+        
+        .bg-primary-light {
+            background-color: var(--primary-light);
+        }
+        
+        .bg-secondary-light {
+            background-color: var(--secondary-light);
+        }
+        
+        .border-primary {
+            border-color: var(--primary-color);
+        }
+        
+        .border-secondary {
+            border-color: var(--secondary-color);
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full font-sans" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+  <div class="min-h-full flex flex-col"><!-- Header -->
+   <header class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
+     <div class="flex items-center justify-between">
+      <h1 id="app-title" class="text-lg sm:text-2xl font-bold text-dark truncate" style="color: var(--dark-color);">Nous Transformational Coaching</h1><!-- Mobile menu button --> <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-gray-600 hover:bg-primary-light" style="hover:background-color: var(--primary-light);">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+       </svg></button> <!-- Desktop navigation -->
+      <nav class="hidden md:flex items-center space-x-2 lg:space-x-4"><button id="nav-home" class="px-2 lg:px-4 py-2 text-xs lg:text-sm font-medium text-white rounded-lg btn-primary">Home</button> <button id="nav-test" class="px-2 lg:px-4 py-2 text-xs lg:text-sm font-medium text-gray-600 hover:text-primary rounded-lg">IQ Test</button> <button id="nav-learning" class="px-2 lg:px-4 py-2 text-xs lg:text-sm font-medium text-gray-600 hover:text-primary rounded-lg">E-Learning</button> <button id="nav-dashboard" class="px-2 lg:px-4 py-2 text-xs lg:text-sm font-medium text-gray-600 hover:text-primary rounded-lg">Dashboard</button> <button id="nav-blog" class="px-2 lg:px-4 py-2 text-xs lg:text-sm font-medium text-gray-600 hover:text-primary rounded-lg">Blog</button>
+       <div class="border-l border-gray-300 h-6 mx-2"></div><select id="language-selector" class="px-2 lg:px-3 py-1 text-xs lg:text-sm border border-gray-300 rounded-lg focus:ring-2 focus:border-primary" style="focus:border-color: var(--primary-color);"> <option value="en">English</option> <option value="am">አማርኛ</option> </select>
+      </nav>
+     </div><!-- Mobile navigation menu -->
+     <div id="mobile-menu" class="hidden md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
+      <div class="flex flex-col space-y-2"><button id="nav-home-mobile" class="px-4 py-3 text-left text-sm font-medium text-white rounded-lg btn-primary">Home</button> <button id="nav-test-mobile" class="px-4 py-3 text-left text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary-light rounded-lg">IQ Test</button> <button id="nav-learning-mobile" class="px-4 py-3 text-left text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary-light rounded-lg">E-Learning</button> <button id="nav-dashboard-mobile" class="px-4 py-3 text-left text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary-light rounded-lg">Dashboard</button> <button id="nav-blog-mobile" class="px-4 py-3 text-left text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary-light rounded-lg">Blog</button>
+       <div class="px-4 py-2"><select id="language-selector-mobile" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:border-primary"> <option value="en">English</option> <option value="am">አማርኛ</option> </select>
+       </div>
+      </div>
+     </div>
+    </div>
+   </header><!-- Main Content -->
+   <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full"><!-- Home Section -->
+    <div id="home-section" class="fade-in">
+     <div class="text-center mb-8 sm:mb-12">
+      <h2 id="welcome-message" class="text-2xl sm:text-3xl lg:text-4xl font-bold mb-4 px-4 text-dark" style="color: var(--dark-color);">Discover your potential with personalized coaching</h2>
+      <p class="text-lg sm:text-xl text-gray-600 mb-6 sm:mb-8 px-4">Start your personal development journey with our IQ test and coaching tools</p><!-- Introduction Video Link Section -->
+      <div class="max-w-4xl mx-auto mb-8 px-4">
+       <div class="bg-white rounded-xl shadow-lg p-4 sm:p-6">
+        <h3 id="video-title" class="text-xl sm:text-2xl font-bold mb-4 text-dark" style="color: var(--dark-color);">Watch Our Introduction</h3>
+        <div class="flex items-center justify-center py-8"><a id="intro-video-link" href="https://youtu.be/eCA5VLm6BGU?si=fX9MdvQBUMKUVqmF" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-lg font-semibold hover:underline text-primary" style="color: var(--primary-color);">
+          <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+          </svg><span id="video-link-text">Click here to watch our introduction video</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg></a>
+        </div>
+        <p id="video-description" class="text-sm text-gray-600 text-center">Learn how our transformational coaching platform can help you unlock your full potential and achieve lasting personal growth.</p>
+       </div>
+      </div>
+      <div class="flex flex-col gap-3 sm:gap-4 px-4 max-w-4xl mx-auto"><button id="start-test-btn" class="w-full text-white font-semibold py-3 px-6 sm:px-8 rounded-lg text-base sm:text-lg transition-colors btn-primary"> Start IQ Test </button>
+       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4"><button id="start-disc-btn" class="font-semibold py-3 px-4 sm:px-6 rounded-lg text-sm sm:text-base transition-colors btn-secondary"> DISC Assessment </button> <button id="start-alignment-btn" class="bg-primary text-white font-semibold py-3 px-4 sm:px-6 rounded-lg text-sm sm:text-base transition-colors hover:bg-primary-hover"> Nous Alignment Check </button> <button id="start-energy-btn" class="font-semibold py-3 px-4 sm:px-6 rounded-lg text-sm sm:text-base transition-colors btn-secondary"> Energy Profile Assessment </button>
+       </div>
+      </div>
+     </div>
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 mt-12 sm:mt-16 px-4">
+      <div class="bg-white rounded-xl shadow-lg p-6 text-center border-t-4 border-primary">
+       <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-primary-light"><span class="text-2xl">🎯</span>
+       </div>
+       <h3 class="text-lg sm:text-xl font-semibold mb-2 text-dark" style="color: var(--dark-color);">Personalized Goals</h3>
+       <p class="text-sm sm:text-base text-gray-600">Define and track your personal development objectives</p>
+      </div>
+      <div class="bg-white rounded-xl shadow-lg p-6 text-center border-t-4 border-secondary">
+       <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-secondary-light"><span class="text-2xl">📊</span>
+       </div>
+       <h3 class="text-lg sm:text-xl font-semibold mb-2 text-dark" style="color: var(--dark-color);">Progress Tracking</h3>
+       <p class="text-sm sm:text-base text-gray-600">Visualize your growth and celebrate your achievements</p>
+      </div>
+      <div class="bg-white rounded-xl shadow-lg p-6 text-center border-t-4 border-primary">
+       <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-primary-light"><span class="text-2xl">🧠</span>
+       </div>
+       <h3 class="text-lg sm:text-xl font-semibold mb-2 text-dark" style="color: var(--dark-color);">Cognitive Assessment</h3>
+       <p class="text-sm sm:text-base text-gray-600">Measure your IQ and cognitive abilities</p>
+      </div>
+     </div>
+    </div><!-- IQ Test Section -->
+    <div id="test-section" class="hidden">
+     <div class="max-w-4xl mx-auto">
+      <div class="bg-white rounded-xl shadow-lg p-4 sm:p-6 lg:p-8">
+       <div class="mb-6 sm:mb-8">
+        <h2 id="test-title" class="text-2xl sm:text-3xl font-bold mb-3 sm:mb-4 text-dark" style="color: var(--dark-color);">IQ Test</h2>
+        <p class="text-sm sm:text-base text-gray-600 mb-3 sm:mb-4">This comprehensive IQ test measures your cognitive abilities across multiple areas including pattern recognition, logical reasoning, mathematical ability, verbal reasoning, and spatial visualization.</p>
+        <div class="w-full bg-gray-200 rounded-full h-2 mb-3 sm:mb-4">
+         <div id="progress-bar" class="h-2 rounded-full progress-bar bg-primary" style="width: 0%; background-color: var(--primary-color);"></div>
+        </div>
+        <div class="flex justify-between items-center">
+         <p class="text-sm sm:text-base text-gray-600">Question <span id="current-question">1</span> of <span id="total-questions">30</span></p>
+         <p class="text-sm sm:text-base text-gray-600">Time: <span id="test-timer">0:00</span></p>
+        </div>
+       </div>
+       <div id="question-container">
+        <h3 id="question-text" class="text-lg sm:text-xl font-semibold mb-2 text-dark" style="color: var(--dark-color);"></h3>
+        <p id="question-category" class="text-sm text-gray-500 mb-6"></p>
+        <div id="answers-container" class="space-y-3"><!-- Answers will be populated by JavaScript -->
+        </div>
+       </div>
+       <div id="test-result" class="hidden text-center">
+        <div class="mb-6">
+         <div class="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 bg-primary-light"><span class="text-4xl">🧠</span>
+         </div>
+         <h3 class="text-2xl font-bold mb-2 text-dark" style="color: var(--dark-color);">Your IQ Test Results</h3>
+         <div class="mb-6">
+          <div class="text-6xl font-bold mb-2 text-primary" id="iq-score" style="color: var(--primary-color);">
+           0
+          </div>
+          <div class="text-xl text-gray-600 mb-2" id="iq-classification">
+           Classification
+          </div>
+          <div class="text-sm text-gray-500">
+           Score: <span id="raw-score">0</span> / 30 correct
+          </div>
+          <div class="text-sm text-gray-500">
+           Time taken: <span id="final-time">0:00</span>
+          </div>
+         </div>
+         <div id="iq-detailed-results" class="bg-gray-50 rounded-lg p-4 sm:p-6 mb-6 text-left">
+          <h4 class="text-sm sm:text-base font-semibold mb-4 text-dark" style="color: var(--dark-color);">Performance by Category:</h4>
+          <div id="category-breakdown" class="space-y-3 sm:space-y-4"><!-- Detailed breakdown will be populated here -->
+          </div>
+         </div>
+         <p id="iq-description" class="text-gray-600 mb-6"></p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center"><button id="save-profile-btn" class="w-full sm:w-auto text-white font-semibold py-3 px-6 sm:px-8 rounded-lg text-sm sm:text-base btn-primary"> Save My Results </button> <button id="download-iq-pdf" class="w-full sm:w-auto text-white font-semibold py-3 px-6 sm:px-8 rounded-lg text-sm sm:text-base btn-secondary"> 📄 Download PDF Report </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- DISC Assessment Section -->
+    <div id="disc-section" class="hidden">
+     <div class="max-w-4xl mx-auto">
+      <div class="bg-white rounded-xl shadow-lg p-4 sm:p-6 lg:p-8">
+       <div class="mb-6 sm:mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold mb-3 sm:mb-4 text-dark" style="color: var(--dark-color);">DISC Assessment</h2>
+        <p class="text-sm sm:text-base text-gray-600 mb-3 sm:mb-4">Discover your behavioral style and communication preferences through the DISC assessment.</p>
+        <p class="text-xs sm:text-sm text-gray-500 mb-4 sm:mb-6">Choose the statement that MOST describes you and the one that LEAST describes you for each group.</p>
+        <div class="w-full bg-gray-200 rounded-full h-2 mb-3 sm:mb-4">
+         <div id="disc-progress-bar" class="h-2 rounded-full progress-bar bg-secondary" style="width: 0%; background-color: var(--secondary-color);"></div>
+        </div>
+        <p class="text-sm sm:text-base text-gray-600">Question <span id="disc-current-question">1</span> of <span id="disc-total-questions">24</span></p>
+       </div>
+       <div id="disc-question-container">
+        <h3 class="text-lg sm:text-xl font-semibold mb-4 sm:mb-6 text-dark" style="color: var(--dark-color);">Select the statement that MOST describes you and the one that LEAST describes you:</h3>
+        <div id="disc-statements-container" class="space-y-3 sm:space-y-4"><!-- DISC statements will be populated by JavaScript -->
+        </div>
+        <div class="mt-6 flex flex-col sm:flex-row gap-3 sm:gap-0 sm:justify-between"><button id="disc-prev-btn" class="w-full sm:w-auto bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-4 sm:px-6 rounded-lg disabled:opacity-50" disabled>Previous</button> <button id="disc-next-btn" class="w-full sm:w-auto text-white font-semibold py-2 px-4 sm:px-6 rounded-lg disabled:opacity-50 btn-secondary" disabled>Next Question</button>
+        </div>
+       </div>
+       <div id="disc-result" class="hidden text-center">
+        <div class="mb-6">
+         <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center mx-auto mb-4 bg-secondary-light"><span class="text-3xl sm:text-4xl">📊</span>
+         </div>
+         <h3 class="text-xl sm:text-2xl font-bold mb-2 text-dark" style="color: var(--dark-color);">Your DISC Profile</h3>
+         <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-6">
+          <div class="bg-red-50 border border-red-200 rounded-lg p-3 sm:p-4">
+           <div class="text-xl sm:text-2xl font-bold text-red-600" id="d-score">
+            0
+           </div>
+           <div class="text-xs sm:text-sm text-gray-600">
+            Dominance
+           </div>
+          </div>
+          <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 sm:p-4">
+           <div class="text-xl sm:text-2xl font-bold text-yellow-600" id="i-score">
+            0
+           </div>
+           <div class="text-xs sm:text-sm text-gray-600">
+            Influence
+           </div>
+          </div>
+          <div class="bg-green-50 border border-green-200 rounded-lg p-3 sm:p-4">
+           <div class="text-xl sm:text-2xl font-bold text-green-600" id="s-score">
+            0
+           </div>
+           <div class="text-xs sm:text-sm text-gray-600">
+            Steadiness
+           </div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 sm:p-4">
+           <div class="text-xl sm:text-2xl font-bold text-blue-600" id="c-score">
+            0
+           </div>
+           <div class="text-xs sm:text-sm text-gray-600">
+            Conscientiousness
+           </div>
+          </div>
+         </div>
+         <div id="disc-primary-type" class="mb-4">
+          <h4 class="text-lg sm:text-xl font-semibold mb-2 text-dark" style="color: var(--dark-color);">Primary Style: <span id="primary-style-name" class="text-secondary" style="color: var(--secondary-color);"></span></h4>
+          <p id="primary-style-description" class="text-sm sm:text-base text-gray-600 mb-4"></p>
+         </div>
+         <div id="disc-detailed-results" class="bg-gray-50 rounded-lg p-4 sm:p-6 mb-6 text-left">
+          <h4 class="text-sm sm:text-base font-semibold mb-4 text-dark" style="color: var(--dark-color);">Your DISC Profile Breakdown:</h4>
+          <div id="disc-breakdown" class="space-y-3 sm:space-y-4"><!-- Detailed breakdown will be populated here -->
+          </div>
+         </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center"><button id="save-disc-btn" class="w-full sm:w-auto text-white font-semibold py-3 px-6 sm:px-8 rounded-lg text-sm sm:text-base btn-secondary"> Save My DISC Results </button> <button id="download-disc-pdf" class="w-full sm:w-auto text-white font-semibold py-3 px-6 sm:px-8 rounded-lg text-sm sm:text-base btn-primary"> 📄 Download PDF Report </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Energy Profile Assessment Section -->
+    <div id="energy-section" class="hidden">
+     <div class="max-w-4xl mx-auto">
+      <div class="bg-white rounded-xl shadow-lg p-8">
+       <div class="mb-8">
+        <h2 class="text-3xl font-bold mb-4 text-dark" style="color: var(--dark-color);">Energy Profile Assessment</h2>
+        <p class="text-gray-600 mb-4">Discover your dominant energy type based on the four classical elements: Wind, Fire, Water, and Earth.</p>
+        <p class="text-sm text-gray-500 mb-6">Choose the statement that best describes you for each question.</p>
+        <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+         <div id="energy-progress-bar" class="h-2 rounded-full progress-bar bg-secondary" style="width: 0%; background-color: var(--secondary-color);"></div>
+        </div>
+        <p class="text-gray-600">Question <span id="energy-current-question">1</span> of <span id="energy-total-questions">16</span></p>
+       </div>
+       <div id="energy-question-container">
+        <h3 id="energy-question-text" class="text-xl font-semibold mb-6 text-dark" style="color: var(--dark-color);"></h3>
+        <div id="energy-answers-container" class="space-y-3"><!-- Energy assessment answers will be populated by JavaScript -->
+        </div>
+       </div>
+       <div id="energy-result" class="hidden text-center">
+        <div class="mb-6">
+         <div class="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 bg-secondary-light"><span id="energy-result-icon" class="text-4xl">🌟</span>
+         </div>
+         <h3 class="text-2xl font-bold mb-2 text-dark" style="color: var(--dark-color);">Your Energy Profile</h3>
+         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+           <div class="text-2xl font-bold text-blue-600" id="wind-score">
+            0
+           </div>
+           <div class="text-sm text-gray-600">
+            Wind
+           </div>
+          </div>
+          <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+           <div class="text-2xl font-bold text-red-600" id="fire-score">
+            0
+           </div>
+           <div class="text-sm text-gray-600">
+            Fire
+           </div>
+          </div>
+          <div class="bg-cyan-50 border border-cyan-200 rounded-lg p-4">
+           <div class="text-2xl font-bold text-cyan-600" id="water-score">
+            0
+           </div>
+           <div class="text-sm text-gray-600">
+            Water
+           </div>
+          </div>
+          <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+           <div class="text-2xl font-bold text-green-600" id="earth-score">
+            0
+           </div>
+           <div class="text-sm text-gray-600">
+            Earth
+           </div>
+          </div>
+         </div>
+         <div id="energy-primary-type" class="mb-4">
+          <h4 class="text-xl font-semibold mb-2 text-dark" style="color: var(--dark-color);">Primary Energy: <span id="primary-energy-name" class="text-secondary" style="color: var(--secondary-color);"></span></h4>
+          <p id="primary-energy-description" class="text-gray-600 mb-4"></p>
+         </div>
+         <div id="energy-detailed-results" class="bg-gray-50 rounded-lg p-6 mb-6 text-left">
+          <h4 class="font-semibold mb-4 text-dark" style="color: var(--dark-color);">Your Energy Profile Breakdown:</h4>
+          <div id="energy-breakdown" class="space-y-4"><!-- Detailed breakdown will be populated here -->
+          </div>
+         </div>
+        </div>
+        <div class="flex gap-4 justify-center"><button id="save-energy-btn" class="text-white font-semibold py-3 px-8 rounded-lg btn-secondary"> Save My Energy Profile </button> <button id="download-energy-pdf" class="text-white font-semibold py-3 px-8 rounded-lg btn-primary"> 📄 Download PDF Report </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Nous Alignment Test Section -->
+    <div id="alignment-section" class="hidden">
+     <div class="max-w-4xl mx-auto">
+      <div class="bg-white rounded-xl shadow-lg p-8">
+       <div class="mb-8">
+        <h2 class="text-3xl font-bold mb-4 text-dark" style="color: var(--dark-color);">Nous Alignment Quick Check (Web Version)</h2>
+        <p class="text-gray-600 mb-4">Please rate each statement based on how well it describes your current situation on a scale of 1 to 5.</p>
+        <p class="text-sm text-gray-500 mb-6">(1 = Very Poor / 5 = Excellent)</p>
+        <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+         <div id="alignment-progress-bar" class="h-2 rounded-full progress-bar bg-primary" style="width: 0%; background-color: var(--primary-color);"></div>
+        </div>
+        <p class="text-gray-600">Question <span id="alignment-current-question">1</span> of <span id="alignment-total-questions">12</span></p>
+       </div>
+       <div id="alignment-question-container">
+        <div id="alignment-pillar-info" class="border-l-4 p-4 mb-6 bg-primary-light border-primary">
+         <h4 id="alignment-pillar-title" class="font-semibold mb-2 text-primary"></h4>
+         <p id="alignment-pillar-description" class="text-sm text-gray-700"></p>
+        </div>
+        <h3 id="alignment-question-text" class="text-xl font-semibold mb-6 text-dark" style="color: var(--dark-color);"></h3>
+        <div id="alignment-answers-container" class="grid grid-cols-5 gap-3"><!-- Rating buttons will be populated by JavaScript -->
+        </div>
+       </div>
+       <div id="alignment-result" class="hidden text-center">
+        <div class="mb-6">
+         <div class="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-4 bg-primary-light"><span class="text-4xl">🎯</span>
+         </div>
+         <h3 class="text-2xl font-bold mb-2 text-dark" style="color: var(--dark-color);">Your Nous Alignment Score</h3>
+         <div class="mb-6">
+          <div class="text-5xl font-bold mb-2 text-primary" id="alignment-total-score" style="color: var(--primary-color);">
+           0
+          </div>
+          <div class="text-lg text-gray-600">
+           out of 60 points
+          </div>
+         </div>
+         <div id="alignment-interpretation" class="bg-gray-50 rounded-lg p-6 mb-6">
+          <h4 class="font-semibold mb-2 text-dark" style="color: var(--dark-color);">Interpretation:</h4>
+          <p id="alignment-interpretation-text" class="text-gray-700"></p>
+         </div>
+         <div id="alignment-pillar-breakdown" class="text-left mb-6">
+          <h4 class="font-semibold mb-4 text-dark" style="color: var(--dark-color);">Pillar Breakdown:</h4>
+          <div id="alignment-pillar-scores" class="space-y-3"><!-- Pillar scores will be populated here -->
+          </div>
+         </div>
+        </div>
+        <div class="flex gap-4 justify-center"><button id="save-alignment-btn" class="text-white font-semibold py-3 px-8 rounded-lg btn-primary"> Save My Alignment Results </button> <button id="download-alignment-pdf" class="text-white font-semibold py-3 px-8 rounded-lg btn-secondary"> 📄 Download PDF Report </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- E-Learning Section -->
+    <div id="learning-section" class="hidden">
+     <div class="mb-8">
+      <h2 class="text-3xl font-bold mb-4 text-dark" style="color: var(--dark-color);">E-Learning System</h2>
+      <p class="text-gray-600">Master transformational coaching concepts through interactive lessons</p>
+     </div><!-- Course Overview -->
+     <div id="course-overview" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8"><!-- Course modules will be populated here -->
+     </div><!-- Learning Module -->
+     <div id="learning-module" class="hidden">
+      <div class="max-w-4xl mx-auto">
+       <div class="bg-white rounded-xl shadow-lg p-8"><!-- Module Header -->
+        <div class="mb-8"><button id="back-to-courses" class="text-primary hover:text-primary-hover mb-4">← Back to Courses</button>
+         <h2 id="module-title" class="text-3xl font-bold mb-2 text-dark" style="color: var(--dark-color);"></h2>
+         <div class="flex items-center mb-4">
+          <div class="w-full bg-gray-200 rounded-full h-2 mr-4">
+           <div id="module-progress-bar" class="h-2 rounded-full progress-bar bg-primary" style="width: 0%; background-color: var(--primary-color);"></div>
+          </div><span id="module-progress-text" class="text-sm text-gray-600 whitespace-nowrap">0/0</span>
+         </div>
+        </div><!-- Learning Content -->
+        <div id="learning-content">
+         <div id="lesson-content" class="prose max-w-none mb-8"><!-- Lesson content will be populated here -->
+         </div>
+         <div class="flex justify-between"><button id="prev-lesson" class="bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-6 rounded-lg disabled:opacity-50" disabled>Previous</button> <button id="next-lesson" class="text-white font-semibold py-2 px-6 rounded-lg btn-primary">Next Lesson</button>
+         </div>
+        </div><!-- Quiz Section -->
+        <div id="quiz-section" class="hidden">
+         <div class="border-t pt-8">
+          <h3 class="text-2xl font-bold mb-6 text-dark" style="color: var(--dark-color);">Knowledge Check</h3>
+          <div id="quiz-question" class="mb-6">
+           <h4 id="question-title" class="text-xl font-semibold mb-4 text-dark" style="color: var(--dark-color);"></h4>
+           <div id="quiz-options" class="space-y-3"><!-- Quiz options will be populated here -->
+           </div>
+          </div>
+          <div id="quiz-result" class="hidden mb-6">
+           <div id="quiz-feedback" class="p-4 rounded-lg mb-4">
+            <div class="flex items-center mb-2"><span id="result-icon" class="text-2xl mr-2"></span> <span id="result-text" class="font-semibold"></span>
+            </div>
+            <p id="result-explanation" class="text-gray-700"></p>
+           </div>
+          </div>
+          <div class="flex justify-between"><button id="retake-quiz" class="text-white font-semibold py-2 px-6 rounded-lg hidden btn-secondary">Retake Quiz</button> <button id="complete-module" class="text-white font-semibold py-2 px-6 rounded-lg hidden btn-secondary">Complete Module</button>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Learning Progress Dashboard -->
+     <div id="learning-progress" class="bg-white rounded-xl shadow-lg p-6 mt-8">
+      <h3 class="text-xl font-semibold mb-4 text-dark" style="color: var(--dark-color);">Your Learning Progress</h3>
+      <div id="progress-stats" class="grid md:grid-cols-3 gap-4 mb-6">
+       <div class="text-center p-4 rounded-lg bg-primary-light">
+        <div class="text-2xl font-bold text-primary" id="completed-modules">
+         0
+        </div>
+        <div class="text-sm text-gray-600">
+         Modules Completed
+        </div>
+       </div>
+       <div class="text-center p-4 rounded-lg bg-secondary-light">
+        <div class="text-2xl font-bold text-secondary" id="quiz-score">
+         0%
+        </div>
+        <div class="text-sm text-gray-600">
+         Average Quiz Score
+        </div>
+       </div>
+       <div class="text-center p-4 rounded-lg bg-primary-light">
+        <div class="text-2xl font-bold text-primary" id="learning-streak">
+         0
+        </div>
+        <div class="text-sm text-gray-600">
+         Day Learning Streak
+        </div>
+       </div>
+      </div>
+      <div id="achievements" class="hidden">
+       <h4 class="font-semibold mb-3 text-dark" style="color: var(--dark-color);">Recent Achievements</h4>
+       <div id="achievement-list" class="space-y-2"><!-- Achievements will be populated here -->
+       </div>
+      </div>
+     </div>
+    </div><!-- Dashboard Section -->
+    <div id="dashboard-section" class="hidden">
+     <div class="mb-8">
+      <h2 class="text-3xl font-bold mb-4 text-dark" style="color: var(--dark-color);">Dashboard</h2>
+      <p class="text-gray-600">Manage your coaching journey and track your progress</p>
+     </div><!-- Profile Card -->
+     <div id="profile-card" class="bg-white rounded-xl shadow-lg p-6 mb-8 hidden border-l-4 border-primary">
+      <div class="flex items-center mb-4">
+       <div class="w-16 h-16 rounded-full flex items-center justify-center mr-4 bg-primary-light"><span id="profile-icon" class="text-2xl"></span>
+       </div>
+       <div>
+        <h3 id="profile-name" class="text-xl font-semibold text-dark" style="color: var(--dark-color);"></h3>
+        <p id="profile-type" class="font-medium text-primary" style="color: var(--primary-color);"></p>
+       </div>
+      </div>
+     </div><!-- Add New Profile Form -->
+     <div id="add-profile-form" class="bg-white rounded-xl shadow-lg p-6 mb-8">
+      <h3 class="text-xl font-semibold mb-4 text-dark" style="color: var(--dark-color);">Create New Profile</h3>
+      <form id="profile-form" class="space-y-4">
+       <div><label for="profile-name-input" class="block text-sm font-medium mb-1 text-dark" style="color: var(--dark-color);">Name</label> <input type="text" id="profile-name-input" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:border-primary" required>
+       </div>
+       <div><label for="profile-email-input" class="block text-sm font-medium mb-1 text-dark" style="color: var(--dark-color);">Email</label> <input type="email" id="profile-email-input" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:border-primary" required>
+       </div>
+       <div><label for="coaching-goals-input" class="block text-sm font-medium mb-1 text-dark" style="color: var(--dark-color);">Coaching Goals</label> <textarea id="coaching-goals-input" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:border-primary" placeholder="Describe your personal development goals..."></textarea>
+       </div><button type="submit" id="create-profile-btn" class="text-white font-semibold py-2 px-6 rounded-lg btn-primary"> Create Profile </button>
+      </form>
+     </div><!-- Habit Tracker -->
+     <div id="habit-tracker-section" class="bg-white rounded-xl shadow-lg p-6 mb-8">
+      <div class="flex items-center justify-between mb-6">
+       <h3 class="text-xl font-semibold text-dark" style="color: var(--dark-color);">Habit Progress Tracker 🎯</h3><button id="add-habit-btn" class="text-white font-semibold py-2 px-4 rounded-lg text-sm btn-primary"> + Add Habit </button>
+      </div><!-- Add Habit Form (Hidden by default) -->
+      <div id="habit-form-container" class="hidden mb-6 p-4 border-2 border-dashed border-primary rounded-lg bg-primary-light">
+       <h4 class="font-semibold mb-3 text-dark" style="color: var(--dark-color);">Create New Habit</h4>
+       <form id="habit-form" class="space-y-3">
+        <div><label for="habit-name-input" class="block text-sm font-medium mb-1 text-dark" style="color: var(--dark-color);">Habit Name</label> <input type="text" id="habit-name-input" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:border-primary" placeholder="e.g., Morning Meditation, Daily Reading, Exercise" required>
+        </div>
+        <div><label for="habit-frequency-input" class="block text-sm font-medium mb-1 text-dark" style="color: var(--dark-color);">Frequency Goal</label> <select id="habit-frequency-input" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:border-primary"> <option value="daily">Daily</option> <option value="weekdays">Weekdays (Mon-Fri)</option> <option value="3x-week">3 times per week</option> <option value="weekly">Once per week</option> </select>
+        </div>
+        <div class="flex gap-3"><button type="submit" class="text-white font-semibold py-2 px-4 rounded-lg btn-secondary"> Create Habit </button> <button type="button" id="cancel-habit-btn" class="bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-4 rounded-lg"> Cancel </button>
+        </div>
+       </form>
+      </div><!-- Habits List -->
+      <div id="habits-list" class="space-y-4"><!-- Habits will be populated here -->
+      </div><!-- Empty State -->
+      <div id="habits-empty-state" class="text-center py-12 hidden">
+       <div class="text-6xl mb-4">
+        🌱
+       </div>
+       <h4 class="text-lg font-semibold mb-2 text-dark" style="color: var(--dark-color);">No Habits Yet</h4>
+       <p class="text-gray-600 mb-4">Start building positive habits to transform your life!</p><button class="text-white font-semibold py-2 px-6 rounded-lg btn-secondary empty-add-habit"> Create Your First Habit </button>
+      </div>
+     </div><!-- Progress Notes -->
+     <div id="progress-section" class="bg-white rounded-xl shadow-lg p-6">
+      <h3 class="text-xl font-semibold mb-4 text-dark" style="color: var(--dark-color);">Progress Notes</h3>
+      <div id="progress-form" class="mb-6"><textarea id="progress-notes-input" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:border-primary mb-3" placeholder="Add a note about your progress..."></textarea> <button id="add-progress-btn" class="text-white font-semibold py-2 px-4 rounded-lg btn-secondary"> Add Note </button>
+      </div>
+      <div id="progress-list" class="space-y-3"><!-- Progress notes will be populated here -->
+      </div>
+     </div>
+    </div><!-- Blog Section -->
+    <div id="blog-section" class="hidden">
+     <div class="mb-8">
+      <h2 class="text-3xl font-bold mb-4 text-dark" style="color: var(--dark-color);">Transformational Coaching Blog</h2>
+      <p class="text-gray-600">Insights, tips, and inspiration for your personal development journey</p>
+     </div><!-- Featured Article -->
+     <div class="rounded-xl shadow-lg p-8 mb-8 text-white bg-primary" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--dark-color) 100%);">
+      <div class="flex items-center mb-4"><span class="bg-white bg-opacity-20 text-white px-3 py-1 rounded-full text-sm font-medium">Featured</span> <span class="ml-3 text-gray-200">March 15, 2024</span>
+      </div>
+      <h3 class="text-2xl font-bold mb-4">The Power of Self-Awareness in Leadership</h3>
+      <p class="text-gray-200 mb-6">Discover how understanding your cognitive abilities and personality type can transform your leadership style and create more meaningful connections with your team.</p><button class="bg-white font-semibold py-2 px-6 rounded-lg transition-colors text-primary hover:bg-gray-100"> Read Full Article </button>
+     </div><!-- Blog Posts Grid -->
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8 px-4"><!-- Blog Post 1 -->
+      <article class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+       <div class="h-48 flex items-center justify-center bg-primary" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);"><span class="text-4xl">🎯</span>
+       </div>
+       <div class="p-6">
+        <div class="flex items-center mb-3"><span class="text-sm text-gray-500">March 10, 2024</span> <span class="mx-2 text-gray-300">•</span> <span class="text-sm font-medium text-primary">Goal Setting</span>
+        </div>
+        <h3 class="text-xl font-semibold mb-3 text-dark" style="color: var(--dark-color);">Setting SMART Goals for Personal Growth</h3>
+        <p class="text-gray-600 mb-4">Learn how to create specific, measurable, and achievable goals that align with your cognitive strengths and values.</p><button class="font-medium text-primary hover:text-primary-hover">Read More →</button>
+       </div>
+      </article><!-- Blog Post 2 -->
+      <article class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+       <div class="h-48 flex items-center justify-center bg-secondary" style="background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);"><span class="text-4xl">🧠</span>
+       </div>
+       <div class="p-6">
+        <div class="flex items-center mb-3"><span class="text-sm text-gray-500">March 5, 2024</span> <span class="mx-2 text-gray-300">•</span> <span class="text-sm font-medium text-secondary">Mindset</span>
+        </div>
+        <h3 class="text-xl font-semibold mb-3 text-dark" style="color: var(--dark-color);">Developing a Growth Mindset</h3>
+        <p class="text-gray-600 mb-4">Explore how shifting from a fixed to growth mindset can unlock your potential and accelerate your development.</p><button class="font-medium text-primary hover:text-primary-hover">Read More →</button>
+       </div>
+      </article><!-- Blog Post 3 -->
+      <article class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+       <div class="h-48 flex items-center justify-center bg-primary" style="background: linear-gradient(135deg, var(--dark-color) 0%, var(--primary-color) 100%);"><span class="text-4xl">💪</span>
+       </div>
+       <div class="p-6">
+        <div class="flex items-center mb-3"><span class="text-sm text-gray-500">February 28, 2024</span> <span class="mx-2 text-gray-300">•</span> <span class="text-sm font-medium text-primary">Resilience</span>
+        </div>
+        <h3 class="text-xl font-semibold mb-3 text-dark" style="color: var(--dark-color);">Building Emotional Resilience</h3>
+        <p class="text-gray-600 mb-4">Discover practical strategies to bounce back from setbacks and maintain emotional balance during challenging times.</p><button class="font-medium text-primary hover:text-primary-hover">Read More →</button>
+       </div>
+      </article><!-- Blog Post 4 -->
+      <article class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+       <div class="h-48 flex items-center justify-center bg-secondary" style="background: linear-gradient(135deg, var(--secondary-color) 0%, var(--dark-color) 100%);"><span class="text-4xl">🤝</span>
+       </div>
+       <div class="p-6">
+        <div class="flex items-center mb-3"><span class="text-sm text-gray-500">February 20, 2024</span> <span class="mx-2 text-gray-300">•</span> <span class="text-sm font-medium text-secondary">Communication</span>
+        </div>
+        <h3 class="text-xl font-semibold mb-3 text-dark" style="color: var(--dark-color);">Effective Communication Styles</h3>
+        <p class="text-gray-600 mb-4">Learn how to adapt your communication style based on different cognitive and personality types for better relationships.</p><button class="font-medium text-primary hover:text-primary-hover">Read More →</button>
+       </div>
+      </article><!-- Blog Post 5 -->
+      <article class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+       <div class="h-48 flex items-center justify-center bg-primary" style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);"><span class="text-4xl">⚖️</span>
+       </div>
+       <div class="p-6">
+        <div class="flex items-center mb-3"><span class="text-sm text-gray-500">February 15, 2024</span> <span class="mx-2 text-gray-300">•</span> <span class="text-sm font-medium text-primary">Work-Life Balance</span>
+        </div>
+        <h3 class="text-xl font-semibold mb-3 text-dark" style="color: var(--dark-color);">Achieving Work-Life Balance</h3>
+        <p class="text-gray-600 mb-4">Practical tips for maintaining harmony between your professional ambitions and personal well-being.</p><button class="font-medium text-primary hover:text-primary-hover">Read More →</button>
+       </div>
+      </article><!-- Blog Post 6 -->
+      <article class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+       <div class="h-48 flex items-center justify-center bg-secondary" style="background: linear-gradient(135deg, var(--dark-color) 0%, var(--secondary-color) 100%);"><span class="text-4xl">🌱</span>
+       </div>
+       <div class="p-6">
+        <div class="flex items-center mb-3"><span class="text-sm text-gray-500">February 10, 2024</span> <span class="mx-2 text-gray-300">•</span> <span class="text-sm font-medium text-secondary">Personal Growth</span>
+        </div>
+        <h3 class="text-xl font-semibold mb-3 text-dark" style="color: var(--dark-color);">The Journey of Self-Discovery</h3>
+        <p class="text-gray-600 mb-4">Embark on a transformative journey to understand your authentic self and unlock your true potential.</p><button class="font-medium text-primary hover:text-primary-hover">Read More →</button>
+       </div>
+      </article>
+     </div><!-- Newsletter Signup -->
+     <div class="bg-white rounded-xl shadow-lg p-8 text-center">
+      <h3 class="text-2xl font-bold mb-4 text-dark" style="color: var(--dark-color);">Stay Updated</h3>
+      <p class="text-gray-600 mb-6">Subscribe to our newsletter for weekly insights and coaching tips delivered to your inbox.</p>
+      <div class="max-w-md mx-auto flex gap-3"><input type="email" placeholder="Enter your email" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:border-primary"> <button class="text-white font-semibold py-2 px-6 rounded-lg transition-colors btn-primary"> Subscribe </button>
+      </div>
+     </div>
+    </div>
+   </main><!-- AI Chatbot Widget -->
+   <div id="chatbot-container" class="fixed bottom-6 right-6 z-50"><!-- Chat Button --> <button id="chat-toggle-btn" class="w-16 h-16 rounded-full shadow-lg flex items-center justify-center text-white transition-transform hover:scale-110 btn-primary">
+     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+     </svg></button> <!-- Chat Window -->
+    <div id="chat-window" class="hidden absolute bottom-20 right-0 w-96 max-w-[calc(100vw-3rem)] bg-white rounded-2xl shadow-2xl flex flex-col" style="height: 600px; max-height: calc(100vh - 10rem);"><!-- Chat Header -->
+     <div class="flex items-center justify-between p-4 rounded-t-2xl text-white bg-primary">
+      <div class="flex items-center">
+       <div class="w-10 h-10 rounded-full flex items-center justify-center mr-3 bg-white bg-opacity-20"><span class="text-2xl">🤖</span>
+       </div>
+       <div>
+        <h3 class="font-semibold">Coaching AI Assistant</h3>
+        <p class="text-xs opacity-90">Ask me anything about coaching</p>
+       </div>
+      </div><button id="chat-close-btn" class="p-2 hover:bg-white hover:bg-opacity-20 rounded-lg transition-colors">
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+       </svg></button>
+     </div><!-- Chat Messages -->
+     <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+      <div class="flex items-start">
+       <div class="w-8 h-8 rounded-full flex items-center justify-center mr-2 flex-shrink-0 bg-primary-light"><span class="text-sm">🤖</span>
+       </div>
+       <div class="rounded-lg p-3 max-w-[80%] bg-gray-100">
+        <p class="text-sm text-gray-800">Hello! I'm your Coaching AI Assistant. I can help you with:</p>
+        <ul class="text-sm text-gray-700 mt-2 space-y-1">
+         <li>• Understanding your IQ test results</li>
+         <li>• Personalized coaching advice</li>
+         <li>• Goal setting strategies</li>
+         <li>• Personal development tips</li>
+        </ul>
+        <p class="text-sm text-gray-800 mt-2">How can I help you today?</p>
+       </div>
+      </div>
+     </div><!-- Suggested Questions -->
+     <div id="suggested-questions" class="px-4 pb-2">
+      <div class="flex flex-wrap gap-2"><button class="suggested-question text-xs px-3 py-2 rounded-full border transition-colors hover:bg-primary-light border-primary text-primary"> What's my IQ score? </button> <button class="suggested-question text-xs px-3 py-2 rounded-full border transition-colors hover:bg-primary-light border-primary text-primary"> How can I improve? </button> <button class="suggested-question text-xs px-3 py-2 rounded-full border transition-colors hover:bg-primary-light border-primary text-primary"> Set a goal for me </button>
+      </div>
+     </div><!-- Chat Input -->
+     <div class="border-t p-4">
+      <form id="chat-form" class="flex gap-2"><input type="text" id="chat-input" placeholder="Type your message..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:outline-none focus:border-primary" autocomplete="off"> <button type="submit" id="chat-send-btn" class="px-4 py-2 rounded-lg text-white transition-colors btn-primary">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+        </svg></button>
+      </form>
+      <p class="text-xs text-gray-500 mt-2 text-center">AI responses are simulated for demonstration</p>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Language system
+        let currentLanguage = 'en';
+        
+        const translations = {
+            en: {
+                // Navigation
+                nav_home: "Home",
+                nav_test: "IQ Test",
+                nav_learning: "E-Learning",
+                nav_dashboard: "Dashboard",
+                nav_blog: "Blog",
+                
+                // Home page
+                app_title: "Nous Transformational Coaching",
+                welcome_message: "Discover your potential with personalized coaching",
+                welcome_subtitle: "Start your personal development journey with our IQ test and coaching tools",
+                start_iq_test: "Start IQ Test",
+                start_disc_test: "DISC Assessment",
+                start_alignment_test: "Nous Alignment Check",
+                start_energy_test: "Energy Profile Assessment",
+                
+                // Feature cards
+                personalized_goals: "Personalized Goals",
+                personalized_goals_desc: "Define and track your personal development objectives",
+                progress_tracking: "Progress Tracking",
+                progress_tracking_desc: "Visualize your growth and celebrate your achievements",
+                cognitive_assessment: "Cognitive Assessment",
+                cognitive_assessment_desc: "Measure your IQ and cognitive abilities",
+                
+                // Tests
+                test_title: "IQ Test",
+                disc_title: "DISC Assessment",
+                energy_title: "Energy Profile Assessment",
+                alignment_title: "Nous Alignment Quick Check (Web Version)",
+                
+                // Common buttons
+                save_results: "Save My Results",
+                download_pdf: "📄 Download PDF Report",
+                previous: "Previous",
+                next_question: "Next Question",
+                take_quiz: "Take Quiz",
+                
+                // Dashboard
+                dashboard_title: "Dashboard",
+                dashboard_subtitle: "Manage your coaching journey and track your progress",
+                create_profile: "Create New Profile",
+                name_label: "Name",
+                email_label: "Email",
+                coaching_goals_label: "Coaching Goals",
+                coaching_goals_placeholder: "Describe your personal development goals...",
+                create_profile_btn: "Create Profile",
+                progress_notes: "Progress Notes",
+                add_note_placeholder: "Add a note about your progress...",
+                add_note_btn: "Add Note",
+                
+                // Blog
+                blog_title: "Transformational Coaching Blog",
+                blog_subtitle: "Insights, tips, and inspiration for your personal development journey",
+                featured: "Featured",
+                read_full_article: "Read Full Article",
+                read_more: "Read More →",
+                stay_updated: "Stay Updated",
+                newsletter_desc: "Subscribe to our newsletter for weekly insights and coaching tips delivered to your inbox.",
+                enter_email: "Enter your email",
+                subscribe: "Subscribe",
+                
+                // Learning
+                learning_title: "E-Learning System",
+                learning_subtitle: "Master transformational coaching concepts through interactive lessons",
+                back_to_courses: "← Back to Courses",
+                start_learning: "Start Learning",
+                review: "Review",
+                lessons: "lessons",
+                
+                // PDF Generation
+                iq_report_title: "IQ TEST REPORT",
+                disc_report_title: "DISC BEHAVIORAL ASSESSMENT REPORT",
+                energy_report_title: "ENERGY PROFILE ASSESSMENT REPORT",
+                alignment_report_title: "NOUS ALIGNMENT ASSESSMENT REPORT",
+                generated_on: "Generated on:",
+                your_iq_score: "YOUR IQ SCORE",
+                your_disc_style: "YOUR PRIMARY DISC STYLE",
+                your_energy_type: "YOUR PRIMARY ENERGY TYPE",
+                your_alignment_score: "YOUR NOUS ALIGNMENT SCORE",
+                detailed_analysis: "DETAILED ANALYSIS",
+                development_recommendations: "DEVELOPMENT RECOMMENDATIONS",
+                comprehensive_interpretation: "COMPREHENSIVE INTERPRETATION",
+                energy_balancing_recommendations: "ENERGY BALANCING RECOMMENDATIONS",
+                pillar_breakdown: "PILLAR BREAKDOWN",
+                interpretation: "INTERPRETATION",
+                
+                // Error messages
+                complete_test_first: "Please complete the test first.",
+                enter_name: "Enter your name to save your results:",
+                enter_email_prompt: "Enter your email:",
+                max_profiles_reached: "Maximum limit of 999 profiles reached. Please delete existing profiles first.",
+                error_saving: "Error saving results.",
+                
+                // Language toggle
+                language: "Language",
+                english: "English",
+                amharic: "አማርኛ"
+            },
+            am: {
+                // Navigation
+                nav_home: "መነሻ",
+                nav_test: "የአዕምሮ ፈተና",
+                nav_learning: "ኢ-ትምህርት",
+                nav_dashboard: "ዳሽቦርድ",
+                nav_blog: "ብሎግ",
+                
+                // Home page
+                app_title: "ኑስ ለውጥ አምጪ ኮችንግ",
+                welcome_message: "በግላዊ ኮችንግ አቅምዎን ያግኙ",
+                welcome_subtitle: "በIQ ፈተናችን እና የኮችንግ መሳሪያዎች የግል እድገት ጉዞዎን ይጀምሩ",
+                start_iq_test: "የIQ ፈተና ይጀምሩ",
+                start_disc_test: "DISC ግምገማ",
+                start_alignment_test: "ኑስ ማስተካ���ያ ፈተና",
+                start_energy_test: "የኃይል መገለጫ ግምገማ",
+                
+                // Feature cards
+                personalized_goals: "የግል ግቦች",
+                personalized_goals_desc: "የግል እድገት ዓላማዎችዎን ይግለጹ እና ይከታተሉ",
+                progress_tracking: "የእድገት ክትትል",
+                progress_tracking_desc: "እድገትዎን ይመልከቱ እና ስኬቶችዎን ያክብሩ",
+                cognitive_assessment: "የእውቀት ግምገማ",
+                cognitive_assessment_desc: "የIQ እና የእውቀት ችሎታዎን ይለኩ",
+                
+                // Tests
+                test_title: "የIQ ፈተና",
+                disc_title: "DISC ግምገማ",
+                energy_title: "የኃይል መገለጫ ግምገማ",
+                alignment_title: "ኑስ ማስተካከያ ፈጣን ፈተና (ዌ�� ስ��ት)",
+                
+                // Common buttons
+                save_results: "ውጤቶቼን አስቀምጥ",
+                download_pdf: "📄 የPDF ሪፖርት አውርድ",
+                previous: "ቀዳሚ",
+                next_question: "ቀጣይ ጥያቄ",
+                take_quiz: "ፈተና ውሰድ",
+                
+                // Dashboard
+                dashboard_title: "ዳሽቦርድ",
+                dashboard_subtitle: "የኮችንግ ጉዞዎን ያስተዳድሩ እና እድገትዎን ይከታተሉ",
+                create_profile: "አዲስ መገለጫ ይፍጠሩ",
+                name_label: "ስም",
+                email_label: "ኢሜይል",
+                coaching_goals_label: "የኮችንግ ግቦች",
+                coaching_goals_placeholder: "የግል እድገት ግቦችዎን ይግለጹ...",
+                create_profile_btn: "መገለጫ ይፍጠሩ",
+                progress_notes: "የእድገት ማስታወሻዎች",
+                add_note_placeholder: "ስለ እድገትዎ ማስታወሻ ይጨምሩ...",
+                add_note_btn: "ማስታወሻ ይጨምሩ",
+                
+                // Blog
+                blog_title: "የለውጥ ኮችንግ ብሎግ",
+                blog_subtitle: "ለግል እድገት ጉዞዎ ግንዛቤዎች፣ ምክሮች እና መነሳሳት",
+                featured: "ተመርጦ የቀረበ",
+                read_full_article: "ሙሉ ��ሑፍ ያንብቡ",
+                read_more: "ተጨማሪ ያንብቡ →",
+                stay_updated: "ወቅታዊ ይሁኑ",
+                newsletter_desc: "ለሳምንታዊ ግንዛቤዎች እና የኮችንግ ምክሮች በኢሜይልዎ ለመቀበል ይመዝገቡ።",
+                enter_email: "ኢሜይልዎን ያስገቡ",
+                subscribe: "ይመዝገቡ",
+                
+                // Learning
+                learning_title: "ኢ-ትምህርት ስርዓት",
+                learning_subtitle: "በተለዋዋጭ ትምህርቶች የለውጥ ኮችንግ ፅንሰ-ሀሳቦችን ይቆጣጠሩ",
+                back_to_courses: "← ወደ ኮርሶች ተመለስ",
+                start_learning: "ትምህርት ይጀምሩ",
+                review: "ይገምግሙ",
+                lessons: "ትምህርቶች",
+                
+                // PDF Generation
+                iq_report_title: "��IQ ፈተና ሪፖርት",
+                disc_report_title: "የDISC ባህሪ ግምገማ ሪፖርት",
+                energy_report_title: "የኃይል መገለጫ ግምገማ ሪፖርት",
+                alignment_report_title: "የኑስ ማስተካከያ ግምገማ ሪፖርት",
+                generated_on: "የተፈጠረበት ቀን:",
+                your_iq_score: "የእርስዎ IQ ነጥብ",
+                your_disc_style: "የእርስዎ ዋና DISC ዘይቤ",
+                your_energy_type: "የእርስዎ ዋና የኃይል አይነት",
+                your_alignment_score: "የእርስዎ ኑስ ማስተካከያ ነጥብ",
+                detailed_analysis: "ዝርዝር ትንተና",
+                development_recommendations: "የእድገት ምክሮች",
+                comprehensive_interpretation: "ሰፊ ትርጓሜ",
+                energy_balancing_recommendations: "የኃይል ሚዛን ምክሮች",
+                pillar_breakdown: "የምሰሶ ክፍፍል",
+                interpretation: "ትርጓሜ",
+                
+                // Error messages
+                complete_test_first: "እባክዎ መጀመሪያ ፈተናውን ያጠናቅቁ።",
+                enter_name: "ውጤቶችዎን ለማስቀመጥ ስምዎን ያስገቡ:",
+                enter_email_prompt: "ኢሜይልዎን ያስገቡ:",
+                max_profiles_reached: "የ999 መገለጫዎች ከፍተኛ ገ���ብ ላይ ደርሷል። እባክዎ ያሉትን መገለጫዎች መጀመሪያ ይሰርዙ።",
+                error_saving: "ውጤቶችን በማስቀመጥ ላይ ስህተት።",
+                
+                // Language toggle
+                language: "ቋንቋ",
+                english: "English",
+                amharic: "አማርኛ"
+            }
+        };
+
+        // Translation functions
+        function t(key) {
+            return translations[currentLanguage][key] || translations['en'][key] || key;
+        }
+
+        function updateLanguage() {
+            // Update navigation
+            document.getElementById('nav-home').textContent = t('nav_home');
+            document.getElementById('nav-test').textContent = t('nav_test');
+            document.getElementById('nav-learning').textContent = t('nav_learning');
+            document.getElementById('nav_dashboard').textContent = t('nav_dashboard');
+            document.getElementById('nav_blog').textContent = t('nav_blog');
+            
+            // Update home page
+            document.getElementById('app-title').textContent = t('app_title');
+            document.getElementById('welcome-message').textContent = t('welcome_message');
+            
+            // Update home page content
+            const welcomeSubtitle = document.querySelector('#home-section p.text-xl');
+            if (welcomeSubtitle) {
+                welcomeSubtitle.textContent = t('welcome_subtitle');
+            }
+            
+            // Update buttons
+            document.getElementById('start-test-btn').textContent = t('start_iq_test');
+            document.getElementById('start-disc-btn').textContent = t('start_disc_test');
+            document.getElementById('start-alignment-btn').textContent = t('start_alignment_test');
+            document.getElementById('start-energy-btn').textContent = t('start_energy_test');
+            
+            // Update feature cards
+            const featureCards = document.querySelectorAll('#home-section .grid div');
+            if (featureCards.length >= 3) {
+                featureCards[0].querySelector('h3').textContent = t('personalized_goals');
+                featureCards[0].querySelector('p').textContent = t('personalized_goals_desc');
+                featureCards[1].querySelector('h3').textContent = t('progress_tracking');
+                featureCards[1].querySelector('p').textContent = t('progress_tracking_desc');
+                featureCards[2].querySelector('h3').textContent = t('cognitive_assessment');
+                featureCards[2].querySelector('p').textContent = t('cognitive_assessment_desc');
+            }
+            
+            // Update test titles
+            const testTitle = document.getElementById('test-title');
+            if (testTitle) testTitle.textContent = t('test_title');
+            
+            // Update DISC section
+            const discTitle = document.querySelector('#disc-section h2');
+            if (discTitle) discTitle.textContent = t('disc_title');
+            
+            // Update Energy section
+            const energyTitle = document.querySelector('#energy-section h2');
+            if (energyTitle) energyTitle.textContent = t('energy_title');
+            
+            // Update Alignment section
+            const alignmentTitle = document.querySelector('#alignment-section h2');
+            if (alignmentTitle) alignmentTitle.textContent = t('alignment_title');
+            
+            // Update Dashboard
+            const dashboardTitle = document.querySelector('#dashboard-section h2');
+            if (dashboardTitle) dashboardTitle.textContent = t('dashboard_title');
+            
+            const dashboardSubtitle = document.querySelector('#dashboard-section p');
+            if (dashboardSubtitle) dashboardSubtitle.textContent = t('dashboard_subtitle');
+            
+            // Update Blog
+            const blogTitle = document.querySelector('#blog-section h2');
+            if (blogTitle) blogTitle.textContent = t('blog_title');
+            
+            const blogSubtitle = document.querySelector('#blog-section p');
+            if (blogSubtitle) blogSubtitle.textContent = t('blog_subtitle');
+            
+            // Update Learning
+            const learningTitle = document.querySelector('#learning-section h2');
+            if (learningTitle) learningTitle.textContent = t('learning_title');
+            
+            const learningSubtitle = document.querySelector('#learning-section p');
+            if (learningSubtitle) learningSubtitle.textContent = t('learning_subtitle');
+            
+            // Update common buttons
+            const saveButtons = document.querySelectorAll('[id$="-btn"]:not([id*="nav"])');
+            saveButtons.forEach(btn => {
+                if (btn.textContent.includes('Save')) {
+                    btn.textContent = t('save_results');
+                } else if (btn.textContent.includes('PDF')) {
+                    btn.textContent = t('download_pdf');
+                }
+            });
+            
+            // Update form labels
+            const nameLabel = document.querySelector('label[for="profile-name-input"]');
+            if (nameLabel) nameLabel.textContent = t('name_label');
+            
+            const emailLabel = document.querySelector('label[for="profile-email-input"]');
+            if (emailLabel) emailLabel.textContent = t('email_label');
+            
+            const goalsLabel = document.querySelector('label[for="coaching-goals-input"]');
+            if (goalsLabel) goalsLabel.textContent = t('coaching_goals_label');
+            
+            // Update placeholders
+            const goalsInput = document.getElementById('coaching-goals-input');
+            if (goalsInput) goalsInput.placeholder = t('coaching_goals_placeholder');
+            
+            const progressInput = document.getElementById('progress-notes-input');
+            if (progressInput) progressInput.placeholder = t('add_note_placeholder');
+        }
+
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            document.getElementById('language-selector').value = lang;
+            document.getElementById('language-selector-mobile').value = lang;
+            updateLanguage();
+            
+            // Save language preference
+            localStorage.setItem('coaching_app_language', lang);
+        }
+
+        // Mobile menu functions
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        }
+
+        function closeMobileMenu() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.add('hidden');
+        }
+
+        // Configuration object
+        const defaultConfig = {
+            app_title: "Nous Transformational Coaching",
+            welcome_message: "Discover your potential with personalized coaching",
+            video_title: "Watch Our Introduction",
+            video_url: "https://youtu.be/eCA5VLm6BGU?si=fX9MdvQBUMKUVqmF",
+            video_description: "Learn how our transformational coaching platform can help you unlock your full potential and achieve lasting personal growth.",
+            test_title: "IQ Test",
+            primary_color: "#264C4D",
+            secondary_color: "#E9B640",
+            dark_color: "#132029"
+        };
+
+        // IQ Test Questions - 30 comprehensive questions
+        const iqQuestions = [
+            // Pattern Recognition (6 questions)
+            {
+                category: "Pattern Recognition",
+                question: "What number comes next in the sequence: 2, 4, 8, 16, 32, ?",
+                answers: ["48", "64", "128", "256"],
+                correct: 1,
+                explanation: "Each number is double the previous one (×2). 32 × 2 = 64"
+            },
+            {
+                category: "Pattern Recognition",
+                question: "Complete the pattern: A, C, F, J, O, ?",
+                answers: ["T", "U", "V", "W"],
+                correct: 1,
+                explanation: "The gaps between letters increase by 1 each time: +2, +3, +4, +5, so next is +6, making it U"
+            },
+            {
+                category: "Pattern Recognition",
+                question: "What comes next: 1, 1, 2, 3, 5, 8, 13, ?",
+                answers: ["18", "21", "24", "27"],
+                correct: 1,
+                explanation: "This is the Fibonacci sequence where each number is the sum of the previous two: 8 + 13 = 21"
+            },
+            {
+                category: "Pattern Recognition",
+                question: "Complete: 3, 6, 12, 24, 48, ?",
+                answers: ["72", "84", "96", "108"],
+                correct: 2,
+                explanation: "Each number is double the previous one. 48 × 2 = 96"
+            },
+            {
+                category: "Pattern Recognition",
+                question: "What number comes next: 100, 95, 85, 70, 50, ?",
+                answers: ["25", "30", "35", "40"],
+                correct: 0,
+                explanation: "The differences decrease by 5 each time: -5, -10, -15, -20, next is -25, so 50 - 25 = 25"
+            },
+            {
+                category: "Pattern Recognition",
+                question: "Complete the sequence: 1, 4, 9, 16, 25, ?",
+                answers: ["30", "35", "36", "49"],
+                correct: 2,
+                explanation: "These are perfect squares: 1², 2², 3², 4², 5², 6² = 36"
+            },
+            
+            // Logical Reasoning (6 questions)
+            {
+                category: "Logical Reasoning",
+                question: "If all Bloops are Razzies and all Razzies are Lazzies, then all Bloops are definitely Lazzies.",
+                answers: ["True", "False", "Cannot be determined", "Sometimes true"],
+                correct: 0,
+                explanation: "This follows logical transitivity: if A→B and B→C, then A→C"
+            },
+            {
+                category: "Logical Reasoning",
+                question: "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?",
+                answers: ["$0.10", "$0.05", "$0.15", "$0.20"],
+                correct: 1,
+                explanation: "If the ball costs $0.05, the bat costs $1.05 ($1.00 more), totaling $1.10"
+            },
+            {
+                category: "Logical Reasoning",
+                question: "Which word doesn't belong: Apple, Banana, Carrot, Orange, Grape",
+                answers: ["Apple", "Banana", "Carrot", "Orange"],
+                correct: 2,
+                explanation: "Carrot is a vegetable; all others are fruits"
+            },
+            {
+                category: "Logical Reasoning",
+                question: "If 5 machines can make 5 widgets in 5 minutes, how long does it take 100 machines to make 100 widgets?",
+                answers: ["5 minutes", "20 minutes", "100 minutes", "500 minutes"],
+                correct: 0,
+                explanation: "Each machine makes 1 widget in 5 minutes, so 100 machines make 100 widgets in 5 minutes"
+            },
+            {
+                category: "Logical Reasoning",
+                question: "John is faster than Mary. Mary is faster than Tom. Who is slowest?",
+                answers: ["John", "Mary", "Tom", "Cannot determine"],
+                correct: 2,
+                explanation: "John > Mary > Tom in speed, so Tom is the slowest"
+            },
+            {
+                category: "Logical Reasoning",
+                question: "A book costs $5 more than a magazine. Together they cost $15. How much is the book?",
+                answers: ["$7.50", "$10", "$12.50", "$5"],
+                correct: 1,
+                explanation: "Magazine = x, Book = x+5. So x + (x+5) = 15, therefore 2x = 10, x = 5. Book = $10"
+            },
+            
+            // Mathematical Ability (6 questions)
+            {
+                category: "Mathematical Ability",
+                question: "What is 15% of 200?",
+                answers: ["25", "30", "35", "40"],
+                correct: 1,
+                explanation: "200 × 0.15 = 30"
+            },
+            {
+                category: "Mathematical Ability",
+                question: "If a rectangle has length 8 and width 5, what is its perimeter?",
+                answers: ["13", "26", "40", "48"],
+                correct: 1,
+                explanation: "Perimeter = 2(length + width) = 2(8 + 5) = 2(13) = 26"
+            },
+            {
+                category: "Mathematical Ability",
+                question: "Solve: 3x + 7 = 22",
+                answers: ["x = 3", "x = 5", "x = 7", "x = 9"],
+                correct: 1,
+                explanation: "3x = 22 - 7 = 15, so x = 15/3 = 5"
+            },
+            {
+                category: "Mathematical Ability",
+                question: "What is the average of 12, 15, 18, 21, and 24?",
+                answers: ["16", "18", "20", "22"],
+                correct: 1,
+                explanation: "(12 + 15 + 18 + 21 + 24) / 5 = 90 / 5 = 18"
+            },
+            {
+                category: "Mathematical Ability",
+                question: "If y = 2x + 3 and x = 4, what is y?",
+                answers: ["8", "10", "11", "13"],
+                correct: 2,
+                explanation: "y = 2(4) + 3 = 8 + 3 = 11"
+            },
+            {
+                category: "Mathematical Ability",
+                question: "A square has a perimeter of 36. What is its area?",
+                answers: ["64", "81", "100", "121"],
+                correct: 1,
+                explanation: "Side = 36/4 = 9. Area = 9² = 81"
+            },
+            
+            // Verbal Reasoning (6 questions)
+            {
+                category: "Verbal Reasoning",
+                question: "Hot is to Cold as Day is to:",
+                answers: ["Bright", "Night", "Sun", "Dark"],
+                correct: 1,
+                explanation: "Hot and Cold are opposites, as are Day and Night"
+            },
+            {
+                category: "Verbal Reasoning",
+                question: "Which word is most opposite in meaning to 'abundant'?",
+                answers: ["Scarce", "Plentiful", "Rich", "Many"],
+                correct: 0,
+                explanation: "Abundant means plentiful; scarce means limited or rare"
+            },
+            {
+                category: "Verbal Reasoning",
+                question: "Fish is to School as Cow is to:",
+                answers: ["Barn", "Herd", "Farm", "Milk"],
+                correct: 1,
+                explanation: "A group of fish is called a school; a group of cows is called a herd"
+            },
+            {
+                category: "Verbal Reasoning",
+                question: "Which word doesn't fit: Happy, Joyful, Elated, Angry, Delighted",
+                answers: ["Happy", "Joyful", "Angry", "Delighted"],
+                correct: 2,
+                explanation: "Angry is a negative emotion; all others are positive"
+            },
+            {
+                category: "Verbal Reasoning",
+                question: "Beginning is to End as Alpha is to:",
+                answers: ["Beta", "Omega", "Gamma", "Delta"],
+                correct: 1,
+                explanation: "Alpha is the first Greek letter, Omega is the last"
+            },
+            {
+                category: "Verbal Reasoning",
+                question: "Artist is to Painting as Composer is to:",
+                answers: ["Piano", "Orchestra", "Symphony", "Concert"],
+                correct: 2,
+                explanation: "An artist creates paintings; a composer creates symphonies"
+            },
+            
+            // Spatial Reasoning (6 questions)
+            {
+                category: "Spatial Reasoning",
+                question: "If you fold a square piece of paper in half twice and cut off a corner, how many holes will it have when unfolded?",
+                answers: ["1", "2", "3", "4"],
+                correct: 3,
+                explanation: "Each fold doubles the layers, so 2 folds = 4 layers. One cut creates 4 holes"
+            },
+            {
+                category: "Spatial Reasoning",
+                question: "How many cubes are needed to complete a 3×3×3 cube if you already have 24 cubes?",
+                answers: ["1", "2", "3", "5"],
+                correct: 2,
+                explanation: "A 3×3×3 cube has 27 cubes total. 27 - 24 = 3"
+            },
+            {
+                category: "Spatial Reasoning",
+                question: "A cube is painted red on all sides, then cut into 27 equal smaller cubes. How many small cubes have exactly 2 red faces?",
+                answers: ["8", "12", "6", "24"],
+                correct: 1,
+                explanation: "The 12 edge cubes (not corners) have exactly 2 painted faces"
+            },
+            {
+                category: "Spatial Reasoning",
+                question: "If you rotate the letter 'N' 180 degrees, what letter do you get?",
+                answers: ["N", "Z", "M", "U"],
+                correct: 0,
+                explanation: "The letter 'N' rotated 180 degrees looks the same"
+            },
+            {
+                category: "Spatial Reasoning",
+                question: "How many faces does a rectangular prism (box shape) have?",
+                answers: ["4", "5", "6", "8"],
+                correct: 2,
+                explanation: "A rectangular prism has 6 faces: top, bottom, front, back, left, right"
+            },
+            {
+                category: "Spatial Reasoning",
+                question: "A sheet of paper is folded in half 3 times. How many layers of paper are there?",
+                answers: ["3", "6", "8", "9"],
+                correct: 2,
+                explanation: "Each fold doubles the layers: 2, 4, 8"
+            }
+        ];
+
+        // Application state
+        let currentSection = 'home';
+        let currentQuestionIndex = 0;
+        let testAnswers = [];
+        let testStartTime = null;
+        let testTimeElapsed = 0;
+        let timerInterval = null;
+        let currentAlignmentQuestionIndex = 0;
+        let alignmentAnswers = [];
+        let currentDiscQuestionIndex = 0;
+        let discAnswers = [];
+        let currentEnergyQuestionIndex = 0;
+        let energyAnswers = [];
+        let currentRecordCount = 0;
+        let profiles = [];
+        let habits = [];
+        let currentModule = null;
+        let currentLessonIndex = 0;
+
+        // Data handler for SDK
+        const dataHandler = {
+            onDataChanged(data) {
+                // Separate habits from profiles
+                habits = data.filter(item => item.is_habit === true);
+                profiles = data.filter(item => !item.is_habit);
+                currentRecordCount = data.length;
+                updateDashboard();
+                updateHabitsDisplay();
+            }
+        };
+
+        // PDF Generation Functions
+        function downloadIQPDF() {
+            if (!window.testResult) {
+                showInlineMessage(t('complete_test_first'));
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Title
+            doc.setFontSize(20);
+            doc.text(t('iq_report_title'), 20, 30);
+            
+            // Generated date
+            doc.setFontSize(10);
+            doc.text(`${t('generated_on')} ${new Date().toLocaleDateString()}`, 20, 40);
+            
+            // IQ Score
+            doc.setFontSize(16);
+            doc.text(t('your_iq_score'), 20, 60);
+            doc.setFontSize(24);
+            doc.text(window.testResult.iqScore.toString(), 20, 72);
+            
+            // Classification
+            doc.setFontSize(14);
+            doc.text(window.testResult.classification, 20, 85);
+            
+            // Score details
+            doc.setFontSize(12);
+            doc.text(`Score: ${window.testResult.correctAnswers} / ${iqQuestions.length} correct`, 20, 95);
+            doc.text(`Time taken: ${window.testResult.timeFormatted}`, 20, 105);
+            
+            doc.save('iq-test-report.pdf');
+        }
+
+        function downloadDiscPDF() {
+            if (!window.discResult) {
+                showInlineMessage(t('complete_test_first'));
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Title
+            doc.setFontSize(20);
+            doc.text(t('disc_report_title'), 20, 30);
+            
+            // Generated date
+            doc.setFontSize(10);
+            doc.text(`${t('generated_on')} ${new Date().toLocaleDateString()}`, 20, 40);
+            
+            // DISC scores
+            doc.setFontSize(16);
+            doc.text(t('your_disc_style'), 20, 60);
+            doc.setFontSize(14);
+            doc.text(window.discResult.primaryTypeName, 20, 70);
+            
+            // Scores breakdown
+            doc.setFontSize(12);
+            doc.text(`D: ${window.discResult.scores.D}  I: ${window.discResult.scores.I}  S: ${window.discResult.scores.S}  C: ${window.discResult.scores.C}`, 20, 85);
+            
+            doc.save('disc-assessment-report.pdf');
+        }
+
+        function downloadEnergyPDF() {
+            if (!window.energyResult) {
+                showInlineMessage(t('complete_test_first'));
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Title
+            doc.setFontSize(20);
+            doc.text(t('energy_report_title'), 20, 30);
+            
+            // Generated date
+            doc.setFontSize(10);
+            doc.text(`${t('generated_on')} ${new Date().toLocaleDateString()}`, 20, 40);
+            
+            // Energy type
+            doc.setFontSize(16);
+            doc.text(t('your_energy_type'), 20, 60);
+            doc.setFontSize(14);
+            doc.text(window.energyResult.primaryTypeName, 20, 70);
+            
+            // Scores breakdown
+            doc.setFontSize(12);
+            doc.text(`Wind: ${window.energyResult.scores.wind}  Fire: ${window.energyResult.scores.fire}  Water: ${window.energyResult.scores.water}  Earth: ${window.energyResult.scores.earth}`, 20, 85);
+            
+            doc.save('energy-profile-report.pdf');
+        }
+
+        function downloadAlignmentPDF() {
+            if (!window.alignmentResult) {
+                showInlineMessage(t('complete_test_first'));
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Title
+            doc.setFontSize(20);
+            doc.text(t('alignment_report_title'), 20, 30);
+            
+            // Generated date
+            doc.setFontSize(10);
+            doc.text(`${t('generated_on')} ${new Date().toLocaleDateString()}`, 20, 40);
+            
+            // Alignment score
+            doc.setFontSize(16);
+            doc.text(t('your_alignment_score'), 20, 60);
+            doc.setFontSize(14);
+            doc.text(`${window.alignmentResult.totalScore}/60`, 20, 70);
+            
+            doc.save('nous-alignment-report.pdf');
+        }
+
+        // Show section
+        function showSection(section) {
+            console.log('Showing section:', section);
+            
+            // Hide all sections
+            const sections = ['home', 'disc', 'energy', 'alignment', 'learning', 'test', 'dashboard', 'blog'];
+            sections.forEach(s => {
+                const sectionEl = document.getElementById(`${s}-section`);
+                if (sectionEl) {
+                    sectionEl.classList.add('hidden');
+                }
+            });
+
+            // Show selected section
+            const targetSection = document.getElementById(`${section}-section`);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                targetSection.classList.add('fade-in');
+            }
+
+            // Update desktop navigation
+            const desktopNavButtons = ['nav-home', 'nav-test', 'nav-learning', 'nav-dashboard', 'nav-blog'];
+            desktopNavButtons.forEach(btnId => {
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    btn.className = 'px-2 lg:px-4 py-2 text-xs lg:text-sm font-medium text-gray-600 hover:text-primary rounded-lg';
+                }
+            });
+            
+            const activeButton = document.getElementById(`nav-${section}`);
+            if (activeButton) {
+                activeButton.className = 'px-2 lg:px-4 py-2 text-xs lg:text-sm font-medium text-white rounded-lg btn-primary';
+            }
+
+            // Update mobile navigation
+            const mobileNavButtons = ['nav-home-mobile', 'nav-test-mobile', 'nav-learning-mobile', 'nav-dashboard-mobile', 'nav-blog-mobile'];
+            mobileNavButtons.forEach(btnId => {
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    btn.className = 'px-4 py-3 text-left text-sm font-medium text-gray-600 hover:text-primary hover:bg-primary-light rounded-lg';
+                }
+            });
+            
+            const activeMobileButton = document.getElementById(`nav-${section}-mobile`);
+            if (activeMobileButton) {
+                activeMobileButton.className = 'px-4 py-3 text-left text-sm font-medium text-white rounded-lg btn-primary';
+            }
+
+            currentSection = section;
+
+            if (section === 'dashboard') {
+                updateDashboard();
+            } else if (section === 'learning') {
+                if (typeof initializeLearning === 'function') {
+                    initializeLearning();
+                }
+            }
+        }
+
+        // Start IQ test
+        function startTest() {
+            currentQuestionIndex = 0;
+            testAnswers = [];
+            testStartTime = Date.now();
+            testTimeElapsed = 0;
+            
+            // Start timer
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            showSection('test');
+            displayQuestion();
+        }
+
+        // Update timer display
+        function updateTimer() {
+            testTimeElapsed = Math.floor((Date.now() - testStartTime) / 1000);
+            const minutes = Math.floor(testTimeElapsed / 60);
+            const seconds = testTimeElapsed % 60;
+            document.getElementById('test-timer').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Display current IQ test question
+        function displayQuestion() {
+            const question = iqQuestions[currentQuestionIndex];
+            const progress = ((currentQuestionIndex + 1) / iqQuestions.length) * 100;
+
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            document.getElementById('total-questions').textContent = iqQuestions.length;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('question-category').textContent = `Category: ${question.category}`;
+
+            // Show question container and hide result
+            document.getElementById('question-container').classList.remove('hidden');
+            document.getElementById('test-result').classList.add('hidden');
+
+            const answersContainer = document.getElementById('answers-container');
+            answersContainer.innerHTML = '';
+
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-primary-light transition-colors focus:outline-none focus:ring-2 focus:ring-primary';
+                button.style.borderColor = 'var(--primary-color)';
+                button.textContent = answer;
+                button.addEventListener('click', () => {
+                    // Add visual feedback
+                    answersContainer.querySelectorAll('button').forEach(btn => {
+                        btn.className = 'w-full text-left p-4 border border-gray-200 rounded-lg hover:bg-primary-light transition-colors focus:outline-none focus:ring-2 focus:ring-primary';
+                        btn.style.borderColor = '';
+                        btn.style.backgroundColor = '';
+                    });
+                    button.className = 'w-full text-left p-4 border-2 rounded-lg transition-colors';
+                    button.style.borderColor = 'var(--primary-color)';
+                    button.style.backgroundColor = 'var(--primary-light)';
+                    
+                    // Add delay for visual feedback
+                    setTimeout(() => selectAnswer(index), 200);
+                });
+                answersContainer.appendChild(button);
+            });
+        }
+
+        // Select answer for IQ test
+        function selectAnswer(answerIndex) {
+            const question = iqQuestions[currentQuestionIndex];
+            testAnswers.push({
+                questionIndex: currentQuestionIndex,
+                selectedAnswer: answerIndex,
+                correct: answerIndex === question.correct,
+                category: question.category
+            });
+
+            if (currentQuestionIndex < iqQuestions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                // Stop timer
+                if (timerInterval) clearInterval(timerInterval);
+                showTestResult();
+            }
+        }
+
+        // Show IQ test result
+        function showTestResult() {
+            // Calculate scores
+            const correctAnswers = testAnswers.filter(a => a.correct).length;
+            const totalQuestions = iqQuestions.length;
+            const rawScore = (correctAnswers / totalQuestions) * 150; // Scale to 150 max
+            const iqScore = Math.round(rawScore);
+            
+            // Calculate time
+            const minutes = Math.floor(testTimeElapsed / 60);
+            const seconds = testTimeElapsed % 60;
+            const timeFormatted = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            // IQ Classification
+            let classification = "";
+            let description = "";
+            if (iqScore >= 130) {
+                classification = "Very Superior Intelligence";
+                description = "You demonstrate exceptional cognitive abilities with superior problem-solving, pattern recognition, and analytical skills. You excel at complex reasoning and abstract thinking.";
+            } else if (iqScore >= 120) {
+                classification = "Superior Intelligence";
+                description = "You show above-average intelligence with strong analytical and reasoning abilities. You handle complex problems well and think strategically.";
+            } else if (iqScore >= 110) {
+                classification = "High Average Intelligence";
+                description = "Your cognitive abilities are above average with good problem-solving skills and solid reasoning capacity across multiple domains.";
+            } else if (iqScore >= 90) {
+                classification = "Average Intelligence";
+                description = "You have average cognitive abilities, which is perfectly normal. Most people fall in this range, demonstrating good practical intelligence.";
+            } else if (iqScore >= 80) {
+                classification = "Low Average Intelligence";
+                description = "Your results show below-average performance, but remember that IQ tests measure specific cognitive skills and don't capture all forms of intelligence.";
+            } else {
+                classification = "Below Average";
+                description = "This score suggests challenges in the areas tested, but everyone has unique strengths. Consider retaking the test when you're well-rested.";
+            }
+            
+            // Category breakdown
+            const categoryScores = {};
+            const categories = ['Pattern Recognition', 'Logical Reasoning', 'Mathematical Ability', 'Verbal Reasoning', 'Spatial Reasoning'];
+            categories.forEach(cat => {
+                const catAnswers = testAnswers.filter(a => a.category === cat);
+                const catCorrect = catAnswers.filter(a => a.correct).length;
+                const catTotal = catAnswers.length;
+                categoryScores[cat] = {
+                    correct: catCorrect,
+                    total: catTotal,
+                    percentage: catTotal > 0 ? Math.round((catCorrect / catTotal) * 100) : 0
+                };
+            });
+            
+            // Update UI
+            document.getElementById('question-container').classList.add('hidden');
+            document.getElementById('test-result').classList.remove('hidden');
+            
+            document.getElementById('iq-score').textContent = iqScore;
+            document.getElementById('iq-classification').textContent = classification;
+            document.getElementById('raw-score').textContent = correctAnswers;
+            document.getElementById('final-time').textContent = timeFormatted;
+            document.getElementById('iq-description').textContent = description;
+            
+            // Category breakdown
+            const breakdownContainer = document.getElementById('category-breakdown');
+            breakdownContainer.innerHTML = '';
+            
+            Object.keys(categoryScores).forEach(category => {
+                const data = categoryScores[category];
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'border rounded-lg p-4 hover:shadow-md transition-shadow';
+                categoryDiv.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <h5 class="font-semibold text-gray-800">${category}</h5>
+                        <span class="text-lg font-bold text-primary" style="color: var(--primary-color);">${data.percentage}%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                        <div class="bg-primary h-2 rounded-full transition-all" style="width: ${data.percentage}%; background-color: var(--primary-color);"></div>
+                    </div>
+                    <div class="text-sm text-gray-600">${data.correct} / ${data.total} correct</div>
+                `;
+                breakdownContainer.appendChild(categoryDiv);
+            });
+            
+            // Store result for saving
+            window.testResult = {
+                iqScore: iqScore,
+                classification: classification,
+                correctAnswers: correctAnswers,
+                totalQuestions: totalQuestions,
+                timeElapsed: testTimeElapsed,
+                timeFormatted: timeFormatted,
+                categoryScores: categoryScores,
+                description: description
+            };
+        }
+
+        // Save IQ test result
+        async function saveTestResult() {
+            if (!window.testResult) return;
+
+            const nameInput = document.createElement('div');
+            nameInput.innerHTML = `
+                <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                    <div class="bg-white rounded-lg p-6 max-w-md w-full">
+                        <h3 class="text-xl font-bold mb-4">Save Your IQ Results</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Name</label>
+                                <input type="text" id="save-name" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Email</label>
+                                <input type="email" id="save-email" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
+                            </div>
+                            <div class="flex gap-3">
+                                <button id="confirm-save" class="flex-1 text-white font-semibold py-2 px-4 rounded-lg btn-primary">Save</button>
+                                <button id="cancel-save" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-4 rounded-lg">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(nameInput);
+
+            document.getElementById('cancel-save').addEventListener('click', () => {
+                nameInput.remove();
+            });
+
+            document.getElementById('confirm-save').addEventListener('click', async () => {
+                const name = document.getElementById('save-name').value.trim();
+                const email = document.getElementById('save-email').value.trim();
+
+                if (!name || !email) {
+                    showInlineMessage('Please enter both name and email');
+                    return;
+                }
+
+                if (currentRecordCount >= 999) {
+                    showInlineMessage("Maximum limit of 999 profiles reached. Please delete existing profiles first.");
+                    nameInput.remove();
+                    return;
+                }
+
+                const profileData = {
+                    id: Date.now().toString(),
+                    name: name,
+                    email: email,
+                    personality_type: `IQ: ${window.testResult.iqScore} - ${window.testResult.classification}`,
+                    test_completed: true,
+                    coaching_goals: `IQ Test completed with score ${window.testResult.iqScore}. ${window.testResult.correctAnswers}/${window.testResult.totalQuestions} correct in ${window.testResult.timeFormatted}.`,
+                    progress_notes: "",
+                    created_at: new Date().toISOString()
+                };
+
+                const result = await window.dataSdk.create(profileData);
+                if (result.isOk) {
+                    nameInput.remove();
+                    showSection('dashboard');
+                } else {
+                    showInlineMessage("Error saving results.");
+                }
+            });
+        }
+
+        // Handle profile form submission
+        async function handleProfileSubmit(e) {
+            e.preventDefault();
+
+            if (currentRecordCount >= 999) {
+                showInlineMessage("Maximum limit of 999 profiles reached. Please delete existing profiles first.");
+                return;
+            }
+
+            const name = document.getElementById('profile-name-input').value;
+            const email = document.getElementById('profile-email-input').value;
+            const goals = document.getElementById('coaching-goals-input').value;
+
+            const profileData = {
+                id: Date.now().toString(),
+                name: name,
+                email: email,
+                personality_type: "Not defined",
+                test_completed: false,
+                coaching_goals: goals,
+                progress_notes: "",
+                created_at: new Date().toISOString()
+            };
+
+            const result = await window.dataSdk.create(profileData);
+            if (result.isOk) {
+                document.getElementById('profile-form').reset();
+            } else {
+                showInlineMessage("Error creating profile.");
+            }
+        }
+
+        // Add progress note
+        async function addProgressNote() {
+            const noteText = document.getElementById('progress-notes-input').value.trim();
+            if (!noteText || profiles.length === 0) return;
+
+            const profile = profiles[0]; // Use first profile for demo
+            const currentNotes = profile.progress_notes || "";
+            const newNotes = currentNotes + (currentNotes ? "\n" : "") + `${new Date().toLocaleDateString()}: ${noteText}`;
+
+            const updatedProfile = { ...profile, progress_notes: newNotes };
+            const result = await window.dataSdk.update(updatedProfile);
+            
+            if (result.isOk) {
+                document.getElementById('progress-notes-input').value = '';
+            } else {
+                showInlineMessage("Error adding note.");
+            }
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            const profileCard = document.getElementById('profile-card');
+            const addProfileForm = document.getElementById('add-profile-form');
+
+            if (profiles.length > 0) {
+                const profile = profiles[0]; // Show first profile
+                profileCard.classList.remove('hidden');
+                addProfileForm.classList.add('hidden');
+
+                document.getElementById('profile-name').textContent = profile.name;
+                document.getElementById('profile-type').textContent = profile.personality_type;
+                
+                // Set icon based on type
+                if (profile.personality_type.includes('IQ')) {
+                    document.getElementById('profile-icon').textContent = '🧠';
+                } else {
+                    document.getElementById('profile-icon').textContent = '👤';
+                }
+
+                // Update progress notes
+                updateProgressNotes(profile.progress_notes || "");
+            } else {
+                profileCard.classList.add('hidden');
+                addProfileForm.classList.remove('hidden');
+            }
+        }
+
+        // Update progress notes display
+        function updateProgressNotes(notes) {
+            const progressList = document.getElementById('progress-list');
+            progressList.innerHTML = '';
+
+            if (!notes.trim()) {
+                progressList.innerHTML = '<p class="text-gray-500 italic">No progress notes yet.</p>';
+                return;
+            }
+
+            const noteLines = notes.split('\n').filter(line => line.trim());
+            noteLines.forEach(note => {
+                const noteDiv = document.createElement('div');
+                noteDiv.className = 'p-3 rounded-lg border-l-4 bg-secondary-light border-secondary';
+                noteDiv.textContent = note;
+                progressList.appendChild(noteDiv);
+            });
+        }
+
+        // Habit Tracker Functions
+        function showHabitForm() {
+            document.getElementById('habit-form-container').classList.remove('hidden');
+            document.getElementById('habit-name-input').focus();
+        }
+
+        function hideHabitForm() {
+            document.getElementById('habit-form-container').classList.add('hidden');
+            document.getElementById('habit-form').reset();
+        }
+
+        async function handleHabitSubmit(e) {
+            e.preventDefault();
+
+            if (currentRecordCount >= 999) {
+                showInlineMessage('Maximum limit of 999 items reached. Please delete some items first.');
+                return;
+            }
+
+            const habitName = document.getElementById('habit-name-input').value.trim();
+            const habitFrequency = document.getElementById('habit-frequency-input').value;
+
+            if (!habitName) return;
+
+            const habitData = {
+                id: Date.now().toString(),
+                habit_name: habitName,
+                habit_frequency: habitFrequency,
+                habit_streak: 0,
+                habit_completed_dates: JSON.stringify([]),
+                habit_created_at: new Date().toISOString(),
+                is_habit: true,
+                // Empty profile fields
+                name: "",
+                email: "",
+                personality_type: "",
+                test_completed: false,
+                coaching_goals: "",
+                progress_notes: "",
+                created_at: new Date().toISOString()
+            };
+
+            const result = await window.dataSdk.create(habitData);
+            if (result.isOk) {
+                hideHabitForm();
+            } else {
+                showInlineMessage('Error creating habit. Please try again.');
+            }
+        }
+
+        function updateHabitsDisplay() {
+            const habitsList = document.getElementById('habits-list');
+            const emptyState = document.getElementById('habits-empty-state');
+
+            if (habits.length === 0) {
+                habitsList.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            habitsList.innerHTML = '';
+
+            habits.forEach(habit => {
+                const habitCard = createHabitCard(habit);
+                habitsList.appendChild(habitCard);
+            });
+        }
+
+        function createHabitCard(habit) {
+            const completedDates = JSON.parse(habit.habit_completed_dates || '[]');
+            const today = new Date().toISOString().split('T')[0];
+            const isCompletedToday = completedDates.includes(today);
+            const streak = habit.habit_streak || 0;
+
+            // Calculate this week's progress
+            const last7Days = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                last7Days.push(date.toISOString().split('T')[0]);
+            }
+
+            const card = document.createElement('div');
+            card.className = 'border-2 rounded-lg p-4 hover:shadow-lg transition-shadow bg-gradient-to-r from-white to-gray-50';
+            card.style.borderColor = isCompletedToday ? 'var(--secondary-color)' : '#e5e7eb';
+            
+            card.innerHTML = `
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex-1">
+                        <h4 class="text-lg font-semibold mb-1 text-dark" style="color: var(--dark-color);">${habit.habit_name}</h4>
+                        <p class="text-sm text-gray-600">${getFrequencyLabel(habit.habit_frequency)}</p>
+                    </div>
+                    <button class="delete-habit-btn text-red-500 hover:text-red-700 p-2" data-id="${habit.__backendId}" title="Delete habit">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="mb-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-gray-700">This Week:</span>
+                        <span class="text-xs text-gray-500">${completedDates.filter(d => last7Days.includes(d)).length} / 7 days</span>
+                    </div>
+                    <div class="flex gap-1">
+                        ${last7Days.map(date => {
+                            const isCompleted = completedDates.includes(date);
+                            const isToday = date === today;
+                            return `
+                                <div class="flex-1 h-8 rounded flex items-center justify-center text-xs font-medium ${
+                                    isCompleted 
+                                        ? 'bg-green-500 text-white' 
+                                        : isToday 
+                                            ? 'bg-gray-200 text-gray-600 border-2 border-primary' 
+                                            : 'bg-gray-100 text-gray-400'
+                                }" title="${date}">
+                                    ${new Date(date).toLocaleDateString('en', { weekday: 'short' })[0]}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-primary" style="color: var(--primary-color);">${streak}</div>
+                            <div class="text-xs text-gray-600">Day Streak 🔥</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-secondary" style="color: var(--secondary-color);">${completedDates.length}</div>
+                            <div class="text-xs text-gray-600">Total Days ✨</div>
+                        </div>
+                    </div>
+                    <button class="complete-habit-btn ${isCompletedToday ? 'bg-green-500' : 'btn-secondary'} text-white font-semibold py-2 px-6 rounded-lg transition-colors ${isCompletedToday ? 'opacity-75 cursor-not-allowed' : ''}" 
+                            data-id="${habit.__backendId}" 
+                            ${isCompletedToday ? 'disabled' : ''}>
+                        ${isCompletedToday ? '✓ Done Today!' : 'Mark Complete'}
+                    </button>
+                </div>
+            `;
+
+            // Add event listeners
+            const completeBtn = card.querySelector('.complete-habit-btn');
+            completeBtn.addEventListener('click', () => completeHabit(habit));
+
+            const deleteBtn = card.querySelector('.delete-habit-btn');
+            deleteBtn.addEventListener('click', () => deleteHabit(habit));
+
+            return card;
+        }
+
+        function getFrequencyLabel(frequency) {
+            const labels = {
+                'daily': '🎯 Daily',
+                'weekdays': '💼 Weekdays',
+                '3x-week': '📅 3× per week',
+                'weekly': '📆 Weekly'
+            };
+            return labels[frequency] || frequency;
+        }
+
+        async function completeHabit(habit) {
+            const completedDates = JSON.parse(habit.habit_completed_dates || '[]');
+            const today = new Date().toISOString().split('T')[0];
+
+            if (completedDates.includes(today)) {
+                return; // Already completed today
+            }
+
+            // Add today to completed dates
+            completedDates.push(today);
+
+            // Calculate new streak
+            let newStreak = 1;
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+            if (completedDates.includes(yesterdayStr)) {
+                newStreak = (habit.habit_streak || 0) + 1;
+            }
+
+            const updatedHabit = {
+                ...habit,
+                habit_completed_dates: JSON.stringify(completedDates),
+                habit_streak: newStreak
+            };
+
+            const result = await window.dataSdk.update(updatedHabit);
+            if (!result.isOk) {
+                showInlineMessage('Error updating habit. Please try again.');
+            }
+        }
+
+        async function deleteHabit(habit) {
+            // Show inline confirmation
+            const card = document.querySelector(`[data-id="${habit.__backendId}"]`).closest('.border-2');
+            const originalContent = card.innerHTML;
+
+            card.innerHTML = `
+                <div class="text-center py-4">
+                    <p class="text-gray-700 mb-4">Delete "${habit.habit_name}"?</p>
+                    <div class="flex gap-3 justify-center">
+                        <button class="confirm-delete bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg">
+                            Yes, Delete
+                        </button>
+                        <button class="cancel-delete bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-2 px-4 rounded-lg">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            card.querySelector('.confirm-delete').addEventListener('click', async () => {
+                const result = await window.dataSdk.delete(habit);
+                if (!result.isOk) {
+                    showInlineMessage('Error deleting habit. Please try again.');
+                    card.innerHTML = originalContent;
+                }
+            });
+
+            card.querySelector('.cancel-delete').addEventListener('click', () => {
+                card.innerHTML = originalContent;
+                // Re-attach event listeners
+                const newCompleteBtn = card.querySelector('.complete-habit-btn');
+                newCompleteBtn.addEventListener('click', () => completeHabit(habit));
+                const newDeleteBtn = card.querySelector('.delete-habit-btn');
+                newDeleteBtn.addEventListener('click', () => deleteHabit(habit));
+            });
+        }
+
+        function showInlineMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'fixed top-20 left-1/2 transform -translate-x-1/2 bg-orange-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            messageDiv.textContent = message;
+            document.body.appendChild(messageDiv);
+
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        // E-Learning System stub
+        function initializeLearning() {
+            // Placeholder for e-learning initialization
+            console.log('Learning section initialized');
+        }
+
+        // Initialize application
+        async function initApp() {
+            // Load saved language preference
+            const savedLanguage = localStorage.getItem('coaching_app_language');
+            if (savedLanguage && translations[savedLanguage]) {
+                currentLanguage = savedLanguage;
+            }
+            
+            // Initialize Data SDK
+            const initResult = await window.dataSdk.init(dataHandler);
+            if (!initResult.isOk) {
+                console.error("Failed to initialize data SDK");
+                return;
+            }
+
+            // Initialize Element SDK
+            if (window.elementSdk) {
+                await window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange: async (config) => {
+                        document.getElementById('app-title').textContent = config.app_title || defaultConfig.app_title;
+                        document.getElementById('welcome-message').textContent = config.welcome_message || defaultConfig.welcome_message;
+                        document.getElementById('test-title').textContent = config.test_title || defaultConfig.test_title;
+                        
+                        // Update video section
+                        document.getElementById('video-title').textContent = config.video_title || defaultConfig.video_title;
+                        document.getElementById('video-description').textContent = config.video_description || defaultConfig.video_description;
+                        
+                        // Update video link URL
+                        const videoUrl = config.video_url || defaultConfig.video_url;
+                        document.getElementById('intro-video-link').href = videoUrl;
+                        
+                        // Apply brand colors
+                        if (config.primary_color) {
+                            document.documentElement.style.setProperty('--primary-color', config.primary_color);
+                        }
+                        if (config.secondary_color) {
+                            document.documentElement.style.setProperty('--secondary-color', config.secondary_color);
+                        }
+                        if (config.dark_color) {
+                            document.documentElement.style.setProperty('--dark-color', config.dark_color);
+                        }
+                    },
+                    mapToCapabilities: (config) => ({
+                        recolorables: [
+                            {
+                                get: () => config.primary_color || defaultConfig.primary_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ primary_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.secondary_color || defaultConfig.secondary_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ secondary_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.dark_color || defaultConfig.dark_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ dark_color: value });
+                                    }
+                                }
+                            }
+                        ],
+                        borderables: [],
+                        fontEditable: undefined,
+                        fontSizeable: undefined
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ["app_title", config.app_title || defaultConfig.app_title],
+                        ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+                        ["video_title", config.video_title || defaultConfig.video_title],
+                        ["video_url", config.video_url || defaultConfig.video_url],
+                        ["video_description", config.video_description || defaultConfig.video_description],
+                        ["test_title", config.test_title || defaultConfig.test_title]
+                    ])
+                });
+            }
+
+            setupEventListeners();
+            updateLanguage(); // Apply language after DOM is ready
+            showSection('home');
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            console.log('Setting up event listeners...');
+            
+            // Mobile menu toggle
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleMobileMenu();
+                });
+            }
+            
+            // Navigation - Desktop
+            const navHome = document.getElementById('nav-home');
+            if (navHome) {
+                navHome.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('home');
+                });
+            }
+            
+            const navTest = document.getElementById('nav-test');
+            if (navTest) {
+                navTest.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('test');
+                });
+            }
+            
+            const navLearning = document.getElementById('nav-learning');
+            if (navLearning) {
+                navLearning.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('learning');
+                });
+            }
+            
+            const navDashboard = document.getElementById('nav-dashboard');
+            if (navDashboard) {
+                navDashboard.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('dashboard');
+                });
+            }
+            
+            const navBlog = document.getElementById('nav-blog');
+            if (navBlog) {
+                navBlog.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    showSection('blog');
+                });
+            }
+            
+            // Navigation - Mobile
+            const navHomeMobile = document.getElementById('nav-home-mobile');
+            if (navHomeMobile) {
+                navHomeMobile.addEventListener('click', (e) => { 
+                    e.preventDefault();
+                    showSection('home'); 
+                    closeMobileMenu(); 
+                });
+            }
+            
+            const navTestMobile = document.getElementById('nav-test-mobile');
+            if (navTestMobile) {
+                navTestMobile.addEventListener('click', (e) => { 
+                    e.preventDefault();
+                    showSection('test'); 
+                    closeMobileMenu(); 
+                });
+            }
+            
+            const navLearningMobile = document.getElementById('nav-learning-mobile');
+            if (navLearningMobile) {
+                navLearningMobile.addEventListener('click', (e) => { 
+                    e.preventDefault();
+                    showSection('learning'); 
+                    closeMobileMenu(); 
+                });
+            }
+            
+            const navDashboardMobile = document.getElementById('nav-dashboard-mobile');
+            if (navDashboardMobile) {
+                navDashboardMobile.addEventListener('click', (e) => { 
+                    e.preventDefault();
+                    showSection('dashboard'); 
+                    closeMobileMenu(); 
+                });
+            }
+            
+            const navBlogMobile = document.getElementById('nav-blog-mobile');
+            if (navBlogMobile) {
+                navBlogMobile.addEventListener('click', (e) => { 
+                    e.preventDefault();
+                    showSection('blog'); 
+                    closeMobileMenu(); 
+                });
+            }
+
+            // Test buttons
+            const startTestBtn = document.getElementById('start-test-btn');
+            if (startTestBtn) {
+                startTestBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    startTest();
+                });
+            }
+            
+            const saveProfileBtn = document.getElementById('save-profile-btn');
+            if (saveProfileBtn) {
+                saveProfileBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    saveTestResult();
+                });
+            }
+            
+            const downloadIqPdfBtn = document.getElementById('download-iq-pdf');
+            if (downloadIqPdfBtn) {
+                downloadIqPdfBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    downloadIQPDF();
+                });
+            }
+
+            // Profile form
+            const profileForm = document.getElementById('profile-form');
+            if (profileForm) {
+                profileForm.addEventListener('submit', handleProfileSubmit);
+            }
+            
+            const addProgressBtn = document.getElementById('add-progress-btn');
+            if (addProgressBtn) {
+                addProgressBtn.addEventListener('click', addProgressNote);
+            }
+            
+            // Habit tracker
+            const addHabitBtn = document.getElementById('add-habit-btn');
+            if (addHabitBtn) {
+                addHabitBtn.addEventListener('click', showHabitForm);
+            }
+            
+            const cancelHabitBtn = document.getElementById('cancel-habit-btn');
+            if (cancelHabitBtn) {
+                cancelHabitBtn.addEventListener('click', hideHabitForm);
+            }
+            
+            const habitForm = document.getElementById('habit-form');
+            if (habitForm) {
+                habitForm.addEventListener('submit', handleHabitSubmit);
+            }
+            
+            // Empty state button
+            document.addEventListener('click', (e) => {
+                if (e.target.classList.contains('empty-add-habit')) {
+                    showHabitForm();
+                }
+            });
+            
+            // Language selector - Desktop and Mobile
+            const langSelector = document.getElementById('language-selector');
+            if (langSelector) {
+                langSelector.addEventListener('change', (e) => {
+                    changeLanguage(e.target.value);
+                });
+            }
+            
+            const langSelectorMobile = document.getElementById('language-selector-mobile');
+            if (langSelectorMobile) {
+                langSelectorMobile.addEventListener('change', (e) => {
+                    changeLanguage(e.target.value);
+                });
+            }
+            
+            console.log('Event listeners setup complete');
+        }
+
+        // Initialize application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ab460e1d7ff9d86',t:'MTc2NTI4MjAwNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
